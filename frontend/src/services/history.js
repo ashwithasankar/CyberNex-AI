@@ -1,0 +1,5 @@
+const KEY='cybernex:investigations:v1';
+export function readHistory(){try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&typeof x.investigationId==='string'):[]}catch{return []}}
+export function saveResult(result){const safe={...result,analysisDate:new Date().toISOString(),investigationId:result.investigationId||crypto.randomUUID(),entities:result.entities||{},relationships:Array.isArray(result.relationships)?result.relationships:[],redFlags:result.redFlags||[],recommendations:result.recommendations||[],manipulationTechniques:result.manipulationTechniques||[],limitations:result.limitations||[]};try{const items=readHistory().filter(x=>x.investigationId!==safe.investigationId);localStorage.setItem(KEY,JSON.stringify([safe,...items].slice(0,100)));return safe}catch{throw new Error('Browser storage is full. Delete older reports and retry.')}}
+export function deleteHistoryItem(id){localStorage.setItem(KEY,JSON.stringify(readHistory().filter(x=>x.investigationId!==id)))}
+export function clearHistory(){localStorage.removeItem(KEY)}
